@@ -58,7 +58,7 @@ public class EgovFileMngUtil {
         return Arrays.stream(allowedExtensionsRaw.split("\\."))
                      .filter(s -> !s.isEmpty())
                      .map(String::toLowerCase)
-                     .collect(Collectors.toSet());
+                     .collect(Collectors.toSet()); 
     }
 
     @Resource(name = "propertiesService")
@@ -86,13 +86,13 @@ public class EgovFileMngUtil {
 	    storePathString = propertyService.getString(storePath);
 	}
 	
-	atchFileId = atchFileId.replaceAll("\\s", "");
+		String normalizedAtchFileId = atchFileId == null ? "" : atchFileId.replaceAll("\\s", "");
 
-	if ("".equals(atchFileId) || atchFileId == null) {
-	    atchFileIdString = idgenService.getNextStringId();
-	} else {
-	    atchFileIdString = atchFileId;
-	}
+		if (normalizedAtchFileId.isEmpty()) {
+			atchFileIdString = idgenService.getNextStringId();
+		} else {
+			atchFileIdString = normalizedAtchFileId;
+		}
 
 	File saveFolder = new File(EgovWebUtil.filePathBlackList(storePathString));
 
@@ -106,37 +106,21 @@ public class EgovFileMngUtil {
 	List<FileVO> result  = new ArrayList<FileVO>();
 	FileVO fvo;
 
+
+  Set<String> allowedExtensionSet = allowedExtensions();
+
 	while (itr.hasNext()) {
 	    Entry<String, MultipartFile> entry = itr.next();
 
 	    file = entry.getValue();
 	    String orginFileName = file.getOriginalFilename();
 	    
-	    //--------------------------------------
-	    // 원 파일명이 null인 경우 처리
-	    //--------------------------------------
-	    if (orginFileName == null) {
-	    	orginFileName = "";
-	    }
-	    ////------------------------------------
+      // ...중략
 
-	    //--------------------------------------
-	    // 원 파일명이 없는 경우 처리
-	    // (첨부가 되지 않은 input file type)
-	    //--------------------------------------
-	    if ("".equals(orginFileName)) {
-		continue;
-	    }
-	    ////------------------------------------
-	    
-		int index = orginFileName.lastIndexOf(".");
-	    if (index < 0) {
-	        throw new EgovBizException("확장자가 없는 파일은 업로드할 수 없습니다.");
-	    }
 	    String fileExt = orginFileName.substring(index + 1).toLowerCase();
 
 	    // 확장자 화이트리스트 검증
-	    if (!allowedExtensions().contains(fileExt)) {
+	    if (!allowedExtensionSet.contains(fileExt)) {
 	        throw new EgovBizException("허용되지 않는 파일 확장자입니다: " + fileExt);
 	    }
 
